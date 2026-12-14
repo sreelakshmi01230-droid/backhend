@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nasson — Account Authentication</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <header class="card-header">
+        <h1>Nasson</h1>
+        <p class="subtitle">Flask + SQLite Authentication</p>
+      </header>
+
+      <div id="status-banner" class="banner hidden" role="alert"></div>
+
+      <div id="auth-view">
+        <div class="tabs" role="tablist">
+          <button id="tab-login" class="tab active" type="button" role="tab" aria-selected="true">
+            Sign In
+          </button>
+          <button id="tab-register" class="tab" type="button" role="tab" aria-selected="false">
+            Create Account
+          </button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label class="field">
+            <span>Email or Username</span>
+            <input type="text" id="login-identifier" name="identifier" required autocomplete="username" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="login-password" name="password" required autocomplete="current-password" />
+          </label>
+          <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <label class="field">
+            <span>Username</span>
+            <input
+              type="text"
+              id="register-username"
+              name="username"
+              required
+              minlength="3"
+              maxlength="30"
+              pattern="[A-Za-z0-9_-]+"
+              autocomplete="username"
+            />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="register-email" name="email" required autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input
+              type="password"
+              id="register-password"
+              name="password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            />
+          </label>
+          <button type="submit" class="btn-primary">Create Account</button>
+        </form>
+      </div>
+
+      <div id="profile-view" class="profile hidden">
+        <div class="profile-topbar">
+          <div>
+            <h2>Signed In as <span id="profile-username"></span></h2>
+            <p class="profile-meta">
+              <span id="profile-email"></span> · Member since <span id="profile-created"></span>
+            </p>
+          </div>
+          <button id="logout-btn" type="button" class="btn-secondary btn-compact">Log Out</button>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="panel">
+            <h3>Run 6-Agent Recovery Pipeline</h3>
+            <form id="recovery-form" class="auth-form">
+              <label class="field">
+                <span>Route / Flight ID</span>
+                <input type="text" id="inc-route" placeholder="e.g. NS-204" required />
+              </label>
+              <div class="form-row">
+                <label class="field">
+                  <span>Incident Type</span>
+                  <select id="inc-type">
+                    <option value="delay">Delay</option>
+                    <option value="cancellation">Cancellation</option>
+                    <option value="mechanical">Mechanical</option>
+                    <option value="crew_shortage">Crew Shortage</option>
+                    <option value="weather">Weather</option>
+                    <option value="gate_change">Gate Change</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Delay (minutes)</span>
+                  <input type="number" id="inc-delay" min="0" value="95" required />
+                </label>
+              </div>
+              <div class="form-row">
+                <label class="field">
+                  <span>Affected Passengers</span>
+                  <input type="number" id="inc-passengers" min="1" value="140" required />
+                </label>
+                <label class="field checkbox-field">
+                  <input type="checkbox" id="inc-test-mode" checked />
+                  <span>Test Mode (simulate notifications)</span>
+                </label>
+              </div>
+              <label class="field">
+                <span>Operational Notes</span>
+                <textarea id="inc-notes" rows="2" placeholder="Optional context for the 6-agent pipeline"></textarea>
+              </label>
+              <button type="submit" class="btn-primary">Analyze &amp; Generate Recovery Plan</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h3>Test Mode Notification</h3>
+            <form id="test-notify-form" class="auth-form">
+              <div class="form-row">
+                <label class="field">
+                  <span>Route / Flight ID</span>
+                  <input type="text" id="test-route" placeholder="e.g. NS-204" required />
+                </label>
+                <label class="field">
+                  <span>Channel</span>
+                  <select id="test-channel">
+                    <option value="SMS">SMS</option>
+                    <option value="Email">Email</option>
+                    <option value="Push">Push</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Test Message</span>
+                <textarea id="test-message" rows="2" placeholder="Custom test notification message (optional)"></textarea>
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn-primary">Send Test Notification</button>
+                <button id="clear-test-btn" type="button" class="btn-secondary">Clear Test Logs</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section id="pipeline-results" class="results hidden">
+          <div class="panel">
+            <h3>6-Agent LangGraph Execution Trace</h3>
+            <div id="agent-trace" class="agent-grid"></div>
+          </div>
+
+          <div class="workspace-grid">
+            <div class="panel">
+              <h3>Problem &amp; Impact Analysis</h3>
+              <div id="problem-output" class="output-block"></div>
+            </div>
+            <div class="panel">
+              <h3>Operational Recovery Suggestions</h3>
+              <ul id="recovery-list" class="item-list"></ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Passenger Alternative Solutions</h3>
+            <ul id="alternatives-list" class="item-list"></ul>
+          </div>
+        </section>
+
+        <section class="panel notifications-panel">
+          <div class="panel-header">
+            <h3>Passenger Notifications Feed</h3>
+            <span class="badge badge-test">Test Mode Supported</span>
+          </div>
+          <div id="notifications-list" class="notifications-list">
+            <p class="empty-state">No notifications yet. Run the recovery pipeline or send a test notification.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
